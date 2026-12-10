@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="DEVNEX is a browser-native polyglot IDE: projects, Monaco editing, real execution for 15 languages, and local-first storage with optional Spring Boot + MongoDB sync." />
+  <meta name="theme-color" content="#f5f3ee" />
+  <title>DEVNEX — a browser-native polyglot IDE</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400..600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/landing.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+  <script>
+    (function () {
+      try {
+        var pref = JSON.parse(localStorage.getItem("devnex.theme") || '"system"');
+        var dark = pref === "dark" || (pref === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+      } catch (err) {
+        document.documentElement.setAttribute("data-theme", window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      }
+    })();
+  </script>
+</head>
+<body class="landing">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="landing-nav">
+    <div class="landing-wrap landing-nav-inner">
+      <a class="brand" href="index.html" aria-label="DEVNEX home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M6.4 6.5 11.9 12 6.4 17.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M13.5 17.5h4.3" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" />
+          </svg>
+        </span>
+        <span class="brand-word">DEVNEX<small>build anywhere</small></span>
+      </a>
+
+      <nav class="landing-nav-links" aria-label="Product">
+        <a href="#features">Features</a>
+        <a href="#runtimes">Runtimes</a>
+        <a href="#how">How it works</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+
+      <div class="landing-nav-actions">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle theme">
+          <i data-lucide="moon"></i>
+        </button>
+        <a class="btn btn-ghost btn-sm hide-sm" href="pages/login.html" data-auth-login>Sign in</a>
+        <a class="btn btn-ghost btn-sm hide-sm" href="pages/dashboard.html">Dashboard</a>
+        <a class="btn btn-primary btn-sm" href="pages/register.html" data-auth-register>
+          <i data-lucide="user-plus"></i>
+          Register
+        </a>
+        <button class="icon-btn landing-nav-toggle" type="button" data-nav-toggle aria-label="Open menu" aria-expanded="false">
+          <i data-lucide="menu"></i>
+        </button>
+      </div>
+    </div>
+    <div class="landing-mobile-menu" id="landing-mobile-menu">
+      <a href="#features">Features</a>
+      <a href="#runtimes">Runtimes</a>
+      <a href="#how">How it works</a>
+      <a href="#faq">FAQ</a>
+      <a href="pages/login.html" data-auth-login>Sign in</a>
+      <a href="pages/dashboard.html">Dashboard</a>
+      <a class="btn btn-primary" href="pages/register.html" data-auth-register>Register</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="hero-grid-bg" aria-hidden="true"></div>
+      <div class="landing-wrap hero-inner">
+        <div class="hero-copy">
+          <span class="hero-badge">
+            <span class="badge badge-accent">NEW</span>
+            Real runtimes, no fake terminal
+            <i data-lucide="arrow-up-right" class="hero-badge-arrow"></i>
+          </span>
+          <h1>Write code in fifteen languages. <em>Run it right here.</em></h1>
+          <p class="hero-sub">
+            DEVNEX is a local-first IDE that lives in a browser tab. Monaco editing, sandboxed web previews,
+            Pyodide Python, SQLite in WebAssembly and a real remote compiler for systems languages —
+            <strong>no install, no build step, no pretend output.</strong>
+          </p>
+          <div class="hero-cta">
+            <a class="btn btn-primary btn-lg" href="pages/ide.html">
+              <i data-lucide="play"></i>
+              Start coding
+            </a>
+            <a class="btn btn-outline btn-lg" href="pages/dashboard.html">
+              <i data-lucide="layout-dashboard"></i>
+              View workspace
+            </a>
+          </div>
+          <p class="hero-cta-note">
+            <i data-lucide="shield-check"></i>
+            Projects stay in your browser. No account, no upload.
+          </p>
+          <div class="hero-stats">
+            <div class="hero-stat"><strong data-count="languages">15</strong><span>languages</span></div>
+            <div class="hero-stat"><strong data-count="local">6</strong><span>run in-browser</span></div>
+            <div class="hero-stat"><strong>0</strong><span>servers required</span></div>
+            <div class="hero-stat"><strong>100%</strong><span>local-first storage</span></div>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="code-window">
+            <div class="code-window-bar">
+              <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="code-window-title"><i data-lucide="file-code"></i>devnex / workspace</span>
+              <span class="code-window-run"><i></i>runtime ready</span>
+            </div>
+            <div class="code-tabs">
+              <span class="code-tab is-active"><i></i>main.py</span>
+              <span class="code-tab py"><i></i>query.sql</span>
+              <span class="code-tab"><i></i>app.js</span>
+              <span class="code-tab"><i></i>styles.css</span>
+            </div>
+            <div class="code-body">
+              <div class="code-lines" aria-hidden="true">1<br />2<br />3<br />4<br />5<br />6<br />7<br />8<br />9<br />10<br />11<br />12<br />13</div>
+              <pre class="code-source"><code><span class="tok-k">from</span> dataclasses <span class="tok-k">import</span> dataclass
+
+<span class="tok-a">@dataclass</span>
+<span class="tok-k">class</span> <span class="tok-t">Snippet</span>:
+    name: <span class="tok-t">str</span>
+    language: <span class="tok-t">str</span>
+    stars: <span class="tok-t">int</span> = <span class="tok-n">0</span>
+
+<span class="tok-k">def</span> <span class="tok-f">highlight</span>(items: <span class="tok-t">list</span>[<span class="tok-t">Snippet</span>]):
+    <span class="tok-k">for</span> item <span class="tok-k">in</span> <span class="tok-f">sorted</span>(items, key=<span class="tok-k">lambda</span> s: -s.stars):
+        <span class="tok-f">print</span>(<span class="tok-s">f"{item.name} · {item.language} · ★{item.stars}"</span>)
+
+<span class="tok-f">highlight</span>([<span class="tok-t">Snippet</span>(<span class="tok-s">"Hero card"</span>, <span class="tok-s">"HTML"</span>, <span class="tok-n">12</span>), <span class="tok-t">Snippet</span>(<span class="tok-s">"Query"</span>, <span class="tok-s">"SQL"</span>, <span class="tok-n">7</span>)])
+<span class="tok-c"># Pyodide · WebAssembly · no network round-trip</span></code></pre>
+            </div>
+            <div class="code-terminal">
+              <div class="terminal-head">
+                <span class="t-active"><i data-lucide="terminal"></i>output</span>
+                <span>problems</span>
+                <span>preview</span>
+              </div>
+              <div class="terminal-line"><span class="prompt">›</span><span>python main.py</span></div>
+              <div class="terminal-line"><span class="ok">✓</span><span>Hero card · HTML · ★12</span></div>
+              <div class="terminal-line"><span class="ok">✓</span><span>Query · SQL · ★7</span></div>
+              <div class="terminal-line"><span class="prompt">›</span><span>Process finished in 214 ms</span></div>
+            </div>
+          </div>
+
+          <div class="floating-chip chip-py">
+            <span class="chip-icon accent">PY</span>
+            <span>Pyodide<small>WASM · offline after load</small></span>
+          </div>
+          <div class="floating-chip chip-wasm">
+            <span class="chip-icon">SQL</span>
+            <span>SQLite<small>sql.js · in-tab database</small></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="lang-strip" aria-label="Supported languages">
+      <span class="lang-strip-label">Polyglot by default</span>
+      <div class="marquee" id="marquee-track"></div>
+    </section>
+
+    <section class="lp-section" id="features">
+      <div class="landing-wrap">
+        <div class="lp-section-head" data-reveal>
+          <span class="eyebrow">The workspace</span>
+          <h2>A serious editor with <em>honest runtimes.</em></h2>
+          <p>
+            Everything here works without an account. When a runtime is remote, DEVNEX says so,
+            shows the endpoint and reports real errors instead of inventing a success message.
+          </p>
+        </div>
+
+        <div class="bento">
+          <article class="bento-card is-accent" data-reveal>
+            <span class="bento-icon"><i data-lucide="code-2"></i></span>
+            <h3>Monaco, configured</h3>
+            <p>Syntax-aware editing with themes, minimap, bracket pairs, sticky scroll, formatting and keyboard-first navigation.</p>
+            <span class="bento-tag"><i data-lucide="command"></i>Ctrl/⌘ + P, S, B, Enter</span>
+          </article>
+
+          <article class="bento-card" data-reveal>
+            <span class="bento-icon"><i data-lucide="shield-check"></i></span>
+            <h3>Local-first projects</h3>
+            <p>Projects, files, preferences and execution history persist in IndexedDB. When the Spring Boot backend is running, the same workspace mirrors to MongoDB.</p>
+            <span class="bento-tag"><i data-lucide="database"></i>IndexedDB · MongoDB · ZIP</span>
+          </article>
+
+          <article class="bento-card is-dark" data-reveal>
+            <span class="bento-icon"><i data-lucide="git-branch"></i></span>
+            <h3>Execution, routed</h3>
+            <p>Each language goes to the right engine. Nothing is simulated.</p>
+            <div class="flow-mini">
+              <span class="flow-node">HTML/CSS/JS</span>
+              <span class="flow-arrow">→</span>
+              <span class="flow-node on">iframe</span>
+              <span class="flow-arrow">→</span>
+              <span class="flow-node">TypeScript</span>
+              <span class="flow-arrow">→</span>
+              <span class="flow-node on">transpile</span>
+            </div>
+            <div class="flow-mini">
+              <span class="flow-node">Python</span>
+              <span class="flow-arrow">→</span>
+              <span class="flow-node on">Pyodide</span>
+              <span class="flow-arrow">→</span>
+              <span class="flow-node">SQL</span>
+              <span class="flow-arrow">→</span>
+              <span class="flow-node on">sql.js</span>
+            </div>
+            <div class="flow-mini">
+              <span class="flow-node">Java · C · C++ · Go</span>
+              <span class="flow-arrow">→</span>
+              <span class="flow-node on">Piston / Judge0</span>
+            </div>
+            <span class="bento-tag"><i data-lucide="network"></i>Clear local vs network labels</span>
+          </article>
+
+          <article class="bento-card" data-reveal>
+            <span class="bento-icon"><i data-lucide="panels-top-left"></i></span>
+            <h3>Console that tells the truth</h3>
+            <p>stdout, stderr, compiler diagnostics, problems, stdin, execution history and a sandboxed preview — in resizable panels.</p>
+            <span class="bento-tag"><i data-lucide="terminal"></i>Output · Problems · Preview · History</span>
+          </article>
+
+          <article class="bento-card" data-reveal>
+            <span class="bento-icon"><i data-lucide="palette"></i></span>
+            <h3>Light and dark, properly</h3>
+            <p>A warm paper light theme and a charcoal dark theme, with matched Monaco themes. Reduced-motion preferences are respected.</p>
+            <span class="bento-tag"><i data-lucide="sun-moon"></i>System-aware theme</span>
+          </article>
+
+          <article class="bento-card is-wide" data-reveal>
+            <span class="bento-icon"><i data-lucide="folder-tree"></i></span>
+            <h3>Files, folders, ZIP in and out</h3>
+            <p>Create folders, rename, duplicate, delete, drag files in or import an archive. Export the entire project as a clean ZIP tree.</p>
+            <span class="bento-tag"><i data-lucide="archive"></i>Import · Export · Autosave</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="lp-section" id="runtimes">
+      <div class="landing-wrap">
+        <div class="lp-section-head" data-reveal>
+          <span class="eyebrow">Runtime matrix</span>
+          <h2>Know exactly <em>where your code runs.</em></h2>
+          <p>
+            Six languages run in this tab. Nine compiled or scripting languages run through a Piston-compatible endpoint,
+            with a keyless Judge0 CE fallback. The table below is generated from the same runtime metadata the IDE uses.
+          </p>
+        </div>
+
+        <div class="runtime-table" data-reveal>
+          <div class="runtime-table-head">
+            <span>Language</span>
+            <span>Engine</span>
+            <span>Where</span>
+            <span>Status</span>
+          </div>
+          <div id="runtime-rows"></div>
+        </div>
+        <div class="runtime-note" data-reveal>
+          <i data-lucide="alert-triangle"></i>
+          <span>
+            Remote languages need network access to <code>emkc.org</code> (or your own endpoint in Settings). When the Spring Boot
+            backend is running, it proxies these runs and keeps the Piston token server-side. The public Piston API is whitelist-only
+            since February 2026, so DEVNEX falls back to keyless Judge0 CE. DEVNEX never fabricates
+            output: if a service is unavailable, the console says so.
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <section class="lp-section" id="how">
+      <div class="landing-wrap">
+        <div class="lp-section-head center" data-reveal>
+          <span class="eyebrow">How it works</span>
+          <h2>Three steps, <em>zero setup.</em></h2>
+        </div>
+        <div class="steps">
+          <article class="step" data-reveal>
+            <span class="step-num">01</span>
+            <h3>Pick a template</h3>
+            <p>Start from a working web app, Python, SQL, TypeScript or systems-language project. Every template has editable example files.</p>
+          </article>
+          <article class="step" data-reveal>
+            <span class="step-num">02</span>
+            <h3>Write and run</h3>
+            <p>Edit in Monaco, then press <code>Ctrl/⌘ + Enter</code>. Web projects preview in a sandbox; Python and SQL run in WebAssembly.</p>
+          </article>
+          <article class="step" data-reveal>
+            <span class="step-num">03</span>
+            <h3>Keep or export</h3>
+            <p>Autosave keeps edits in IndexedDB and syncs them to MongoDB when the backend is online. Export a ZIP for your machine or a JSON backup for another browser.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="lp-section" id="faq">
+      <div class="landing-wrap">
+        <div class="lp-section-head" data-reveal>
+          <span class="eyebrow">FAQ</span>
+          <h2>Small print, <em>plainly stated.</em></h2>
+        </div>
+        <div class="bento">
+          <article class="bento-card" data-reveal>
+            <span class="bento-icon"><i data-lucide="wifi-off"></i></span>
+            <h3>Does it work offline?</h3>
+            <p>The app shell, editor and your saved projects load locally. First use needs the network to fetch Monaco, fonts and WASM runtimes from CDNs.</p>
+          </article>
+          <article class="bento-card" data-reveal>
+            <span class="bento-icon"><i data-lucide="user-x"></i></span>
+            <h3>Do I need an account?</h3>
+            <p>No. There is no sign-in. The app runs fully in the browser with IndexedDB, and an optional self-hosted Spring Boot service mirrors the workspace to MongoDB. Your profile is a workspace label, not an identity provider.</p>
+          </article>
+          <article class="bento-card" data-reveal>
+            <span class="bento-icon"><i data-lucide="key-round"></i></span>
+            <h3>Can I use my own runtime endpoint?</h3>
+            <p>Yes. Settings accepts any Piston-compatible base URL and an optional bearer token. With the Spring Boot backend online, the token can stay in <code>DEVNEX_PISTON_TOKEN</code> on the server. Without it, the token lives in localStorage, so use a trusted machine or your own proxy.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="lp-cta">
+      <div class="landing-wrap">
+        <div class="cta-card">
+          <div class="cta-copy">
+            <span class="eyebrow">Ready when you are</span>
+            <h2>Your next project is already in the browser.</h2>
+            <p>Open the workspace, pick a template and run something real. No install dialog, no “trust us” spinner.</p>
+          </div>
+          <div class="cta-actions">
+            <a class="btn btn-on-dark btn-lg" href="pages/ide.html">
+              <i data-lucide="play"></i>
+              Launch DEVNEX
+            </a>
+            <a class="btn btn-on-dark-ghost btn-lg" href="pages/projects.html">
+              <i data-lucide="folder-closed"></i>
+              Browse projects
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="landing-footer">
+    <div class="landing-wrap">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="index.html" aria-label="DEVNEX home">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M6.4 6.5 11.9 12 6.4 17.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M13.5 17.5h4.3" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" />
+              </svg>
+            </span>
+            <span class="brand-word">DEVNEX<small>build anywhere</small></span>
+          </a>
+          <p>A local-first, browser-native IDE for fifteen languages. Built with Monaco, Pyodide, SQLite WASM and honest runtime routing.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Workspace</h4>
+          <a href="pages/dashboard.html">Dashboard</a>
+          <a href="pages/projects.html">Projects</a>
+          <a href="pages/ide.html">IDE</a>
+        </div>
+        <div class="footer-col">
+          <h4>Account</h4>
+          <a href="pages/profile.html">Profile</a>
+          <a href="pages/settings.html">Settings</a>
+          <a href="pages/settings.html#execution">Execution endpoint</a>
+        </div>
+        <div class="footer-col">
+          <h4>Learn</h4>
+          <a href="#features">Features</a>
+          <a href="#runtimes">Runtimes</a>
+          <a href="#how">How it works</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span id="footer-year">2026</span> DEVNEX. Local-first by design.</span>
+        <span class="footer-status"><i></i>Browser runtimes ready</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="js/utils/dom.js"></script>
+  <script src="js/utils/icons.js"></script>
+  <script src="js/utils/format.js"></script>
+  <script src="js/utils/languages.js"></script>
+  <script src="js/utils/store.js"></script>
+  <script src="js/modules/theme.js"></script>
+  <script src="js/modules/animations.js"></script>
+  <script src="js/modules/landing.js"></script>
+</body>
+</html>

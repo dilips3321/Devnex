@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Configure DEVNEX appearance, editor behaviour, execution endpoint, local profile and stored data." />
+  <meta name="theme-color" content="#f5f3ee" />
+  <title>Settings - DEVNEX</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400..600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/tokens.css" />
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/app.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+  <script>
+    (function () {
+      try {
+        var pref = JSON.parse(localStorage.getItem("devnex.theme") || '"system"');
+        var dark = pref === "dark" || (pref === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+      } catch (err) {
+        document.documentElement.setAttribute("data-theme", window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      }
+    })();
+  </script>
+</head>
+<body data-page="settings">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
+
+    <div class="app-main">
+      <header class="topbar" id="topbar"></header>
+
+      <main class="page" id="main">
+        <header class="page-header">
+          <div>
+            <span class="eyebrow">Account</span>
+            <h1>Settings</h1>
+            <p>Preferences live in localStorage; projects and execution history live in IndexedDB and sync to MongoDB when Spring Boot is online. Changes apply immediately.</p>
+          </div>
+          <div class="page-actions">
+            <a class="btn btn-outline" href="profile.html">
+              <i data-lucide="circle-user"></i>
+              View profile
+            </a>
+          </div>
+        </header>
+
+        <div class="settings-layout">
+          <nav class="settings-nav" aria-label="Settings sections">
+            <a href="#appearance">Appearance</a>
+            <a href="#editor">Editor</a>
+            <a href="#execution">Execution</a>
+            <a href="#profile">Profile</a>
+            <a href="#data">Data &amp; storage</a>
+          </nav>
+
+          <div class="settings-content">
+            <section class="card settings-section" id="appearance">
+              <div class="card-head">
+                <div>
+                  <h3>Appearance</h3>
+                  <p>Pick a theme. DEVNEX updates the interface and Monaco together.</p>
+                </div>
+              </div>
+              <div class="theme-cards" role="group" aria-label="Theme">
+                <button class="theme-card" type="button" data-theme-option="system" aria-pressed="false">
+                  <span class="theme-preview theme-preview-system" aria-hidden="true">
+                    <span class="tp-side"><span class="tp-line"></span><span class="tp-line" style="width:70%"></span><span class="tp-line"></span><span class="tp-line" style="width:55%"></span></span>
+                    <span class="tp-main"><span class="tp-card"></span><span class="tp-card" style="height:28px"></span><span class="tp-card"></span></span>
+                  </span>
+                  <span class="theme-card-info"><span>System</span><i data-lucide="monitor"></i></span>
+                </button>
+                <button class="theme-card" type="button" data-theme-option="light" aria-pressed="false">
+                  <span class="theme-preview theme-preview-light" aria-hidden="true">
+                    <span class="tp-side"><span class="tp-line"></span><span class="tp-line" style="width:70%"></span><span class="tp-line"></span><span class="tp-line" style="width:55%"></span></span>
+                    <span class="tp-main"><span class="tp-card"></span><span class="tp-card" style="height:28px"></span><span class="tp-card"></span></span>
+                  </span>
+                  <span class="theme-card-info"><span>Paper</span><i data-lucide="sun"></i></span>
+                </button>
+                <button class="theme-card" type="button" data-theme-option="dark" aria-pressed="false">
+                  <span class="theme-preview theme-preview-dark" aria-hidden="true">
+                    <span class="tp-side"><span class="tp-line"></span><span class="tp-line" style="width:70%"></span><span class="tp-line"></span><span class="tp-line" style="width:55%"></span></span>
+                    <span class="tp-main"><span class="tp-card"></span><span class="tp-card" style="height:28px"></span><span class="tp-card"></span></span>
+                  </span>
+                  <span class="theme-card-info"><span>Charcoal</span><i data-lucide="moon"></i></span>
+                </button>
+              </div>
+            </section>
+
+            <section class="card settings-section" id="editor">
+              <div class="card-head">
+                <div>
+                  <h3>Editor</h3>
+                  <p>These settings apply to Monaco and are read by the IDE on every page.</p>
+                </div>
+              </div>
+
+              <div class="setting-row">
+                <div class="setting-row-main">
+                  <strong>Font size</strong>
+                  <p>Editor text size from 11px to 22px.</p>
+                </div>
+                <div class="setting-control">
+                  <input class="range" type="range" id="setting-font-size" min="11" max="22" step="0.5" value="13.5" aria-label="Editor font size" />
+                  <span class="mono text-xs" data-font-size-value style="min-width:42px;text-align:right;">13.5px</span>
+                </div>
+              </div>
+
+              <div class="setting-row">
+                <div class="setting-row-main">
+                  <strong>Tab size</strong>
+                  <p>Indentation width inserted by Tab and formatting.</p>
+                </div>
+                <div class="setting-control">
+                  <select class="select" id="setting-tab-size">
+                    <option value="2">2 spaces</option>
+                    <option value="4">4 spaces</option>
+                    <option value="8">8 spaces</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="setting-row">
+                <div class="setting-row-main">
+                  <strong>Word wrap</strong>
+                  <p>Wrap long lines instead of horizontal scrolling.</p>
+                </div>
+                <div class="setting-control">
+                  <label class="switch"><input type="checkbox" id="setting-word-wrap" /><span class="switch-track"></span></label>
+                </div>
+              </div>
+
+              <div class="setting-row">
+                <div class="setting-row-main">
+                  <strong>Minimap</strong>
+                  <p>Show the code overview on the right edge of the editor.</p>
+                </div>
+                <div class="setting-control">
+                  <label class="switch"><input type="checkbox" id="setting-minimap" /><span class="switch-track"></span></label>
+                </div>
+              </div>
+
+              <div class="setting-row">
+                <div class="setting-row-main">
+                  <strong>Font ligatures</strong>
+                  <p>Use JetBrains Mono ligatures for arrows and operators.</p>
+                </div>
+                <div class="setting-control">
+                  <label class="switch"><input type="checkbox" id="setting-ligatures" /><span class="switch-track"></span></label>
+                </div>
+              </div>
+
+              <div class="setting-row">
+                <div class="setting-row-main">
+                  <strong>Line numbers</strong>
+                  <p>Show the gutter with line numbers.</p>
+                </div>
+                <div class="setting-control">
+                  <label class="switch"><input type="checkbox" id="setting-line-numbers" /><span class="switch-track"></span></label>
+                </div>
+              </div>
+
+              <div class="setting-row">
+                <div class="setting-row-main">
+                  <strong>Sticky scroll</strong>
+                  <p>Keep the current scope header pinned while scrolling.</p>
+                </div>
+                <div class="setting-control">
+                  <label class="switch"><input type="checkbox" id="setting-sticky-scroll" /><span class="switch-track"></span></label>
+                </div>
+              </div>
+
+              <div class="setting-row">
+                <div class="setting-row-main">
+                  <strong>Bracket pair colouring</strong>
+                  <p>Colour matched brackets and guides.</p>
+                </div>
+                <div class="setting-control">
+                  <label class="switch"><input type="checkbox" id="setting-bracket-pairs" /><span class="switch-track"></span></label>
+                </div>
+              </div>
+
+              <div class="setting-row">
+                <div class="setting-row-main">
+                  <strong>Autosave</strong>
+                  <p>Persist edits to IndexedDB shortly after typing stops.</p>
+                </div>
+                <div class="setting-control">
+                  <label class="switch"><input type="checkbox" id="setting-autosave" /><span class="switch-track"></span></label>
+                </div>
+              </div>
+
+              <div class="setting-row">
+                <div class="setting-row-main">
+                  <strong>Format on save</strong>
+                  <p>Run Prettier (where supported) before saving.</p>
+                </div>
+                <div class="setting-control">
+                  <label class="switch"><input type="checkbox" id="setting-format-save" /><span class="switch-track"></span></label>
+                </div>
+              </div>
+            </section>
+
+            <section class="card settings-section" id="execution">
+              <div class="card-head">
+                <div>
+                  <h3>Execution</h3>
+                  <p>Java, C, C++, C#, Go, PHP, Ruby, Kotlin and Rust run through a Piston-compatible endpoint. With the retired public Piston API, DEVNEX falls back to keyless Judge0 CE. When Spring Boot is online, the server proxies these runs.</p>
+                </div>
+                <span class="badge badge-warn">Network</span>
+              </div>
+
+              <div class="setting-row">
+                <div class="setting-row-main">
+                  <strong>Endpoint URL</strong>
+                  <p>The base URL of a Piston-compatible API. Defaults to emkc.org, which is whitelist-only since February 2026.</p>
+                </div>
+                <div class="setting-control" style="width:min(360px,100%);">
+                  <input class="input" type="url" id="setting-endpoint" placeholder="https://emkc.org/api/v2/piston" spellcheck="false" style="width:100%;text-align:left;" />
+                  <p class="field-hint">With the default emkc.org URL and no token, remote runs use the keyless Judge0 CE fallback automatically.</p>
+                </div>
+              </div>
+
+              <div class="setting-row">
+                <div class="setting-row-main">
+                  <strong>Bearer token</strong>
+                  <p>Optional Piston whitelist token. With Spring Boot online, the server can also hold this token in <code>DEVNEX_PISTON_TOKEN</code> so it never reaches the browser.</p>
+                </div>
+                <div class="setting-control" style="width:min(360px,100%);">
+                  <input class="input" type="password" id="setting-token" placeholder="Optional token" autocomplete="off" spellcheck="false" style="width:100%;text-align:left;" />
+                  <button class="icon-btn" type="button" id="clear-token-btn" aria-label="Remove stored token" title="Remove stored token">
+                    <i data-lucide="x"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="setting-row">
+                <div class="setting-row-main">
+                  <strong>Remote timeout</strong>
+                  <p>Seconds to wait for a remote execution before cancelling.</p>
+                </div>
+                <div class="setting-control">
+                  <input class="input" type="number" id="setting-timeout" min="3" max="120" step="1" value="12" aria-label="Remote timeout in seconds" />
+                </div>
+              </div>
+
+              <div class="setting-row">
+                <div class="setting-row-main">
+                  <strong>Connection test</strong>
+                  <p>Requests <code>/runtimes</code> from the endpoint and reports the real HTTP result.</p>
+                </div>
+                <div class="setting-control">
+                  <button class="btn btn-outline btn-sm" type="button" id="test-endpoint-btn">
+                    <i data-lucide="plug-zap"></i>
+                    Test endpoint
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <section class="card settings-section" id="profile">
+              <div class="card-head">
+                <div>
+                  <h3>Workspace profile</h3>
+                  <p>Used for the avatar, greeting and sidebar. Stored in MongoDB when the backend is online, with a localStorage copy offline. There is no account system.</p>
+                </div>
+              </div>
+              <div class="card-pad stack" style="gap:14px;">
+                <div class="field">
+                  <label class="field-label" for="profile-name-input">Display name</label>
+                  <input class="input" id="profile-name-input" type="text" maxlength="60" autocomplete="name" />
+                </div>
+                <div class="field">
+                  <label class="field-label" for="profile-handle-input">Handle</label>
+                  <input class="input" id="profile-handle-input" type="text" maxlength="40" autocomplete="username" />
+                </div>
+                <div class="field">
+                  <label class="field-label" for="profile-email-input">Email <span class="muted">(optional)</span></label>
+                  <input class="input" id="profile-email-input" type="email" maxlength="120" autocomplete="email" placeholder="you@example.com" />
+                  <span class="field-hint">Synced to your local MongoDB workspace when the Spring Boot backend is online.</span>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="profile-bio-input">Short bio</label>
+                  <textarea class="input" id="profile-bio-input" rows="3" maxlength="280" placeholder="What are you building?"></textarea>
+                </div>
+                <div class="cluster" style="justify-content:flex-end;">
+                  <button class="btn btn-primary" type="button" id="save-profile-btn">
+                    <i data-lucide="check"></i>
+                    Save profile
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <section class="card settings-section" id="data">
+              <div class="card-head">
+                <div>
+                  <h3>Data &amp; storage</h3>
+                  <p>Projects and execution history stay in this browser. Sign in to save/sync them to your account in MongoDB.</p>
+                </div>
+                <span class="badge" id="storage-mode">Checking...</span>
+              </div>
+
+              <div class="data-usage" style="grid-template-columns:repeat(3,1fr);">
+                <div><span data-stat-projects>0</span><small>Projects</small></div>
+                <div><span data-stat-files>0</span><small>Files</small></div>
+                <div><span data-stat-bytes>0 B</span><small>Stored</small></div>
+              </div>
+              <div class="data-usage" style="grid-template-columns:repeat(3,1fr); margin-top:0;">
+                <div><span data-stat-runs>0</span><small>Executions</small></div>
+                <div><span data-stat-languages>0</span><small>Languages</small></div>
+                <div><span data-stat-success>--</span><small>Success rate</small></div>
+              </div>
+              <p class="text-xs muted" data-storage-quota style="padding:0 22px 16px;">Quota unavailable</p>
+
+              <div class="setting-row">
+                <div class="setting-row-main">
+                  <strong>Backend sync</strong>
+                  <p data-backend-detail>Checking for the Spring Boot service...</p>
+                  <label for="backend-api-base">Backend API URL</label>
+                  <input class="input" id="backend-api-base" type="url" placeholder="Automatic" />
+                </div>
+                <div class="setting-control" style="flex-wrap:wrap;justify-content:flex-end;">
+                  <span class="badge badge-warn" id="backend-status">Checking...</span>
+                  <button class="btn btn-outline btn-sm" type="button" id="backend-sync-btn">
+                    <i data-lucide="refresh-cw"></i>
+                    Sync now
+                  </button>
+                  <button class="btn btn-sm" type="button" id="backend-test-btn">
+                    <i data-lucide="plug-zap"></i>
+                    Test backend
+                  </button>
+                </div>
+              </div>
+
+              <div class="setting-row">
+                <div class="setting-row-main">
+                  <strong>Backup workspace</strong>
+                  <p>Download projects and execution history as a JSON file.</p>
+                </div>
+                <div class="setting-control">
+                  <button class="btn btn-outline btn-sm" type="button" id="data-export-btn">
+                    <i data-lucide="download"></i>
+                    Export JSON
+                  </button>
+                </div>
+              </div>
+
+              <div class="setting-row">
+                <div class="setting-row-main">
+                  <strong>Restore backup</strong>
+                  <p>Import a DEVNEX JSON backup. Projects with the same id are replaced; new execution records are merged without duplicates.</p>
+                </div>
+                <div class="setting-control">
+                  <button class="btn btn-outline btn-sm" type="button" id="data-import-btn">
+                    <i data-lucide="upload"></i>
+                    Import JSON
+                  </button>
+                  <input type="file" id="data-import-input" accept=".json,application/json" hidden />
+                </div>
+              </div>
+
+              <div class="setting-row">
+                <div class="setting-row-main">
+                  <strong>Clear execution history</strong>
+                  <p>Remove every stored run. Projects and files are kept.</p>
+                </div>
+                <div class="setting-control">
+                  <button class="btn btn-sm" type="button" id="data-clear-history">
+                    <i data-lucide="history"></i>
+                    Clear history
+                  </button>
+                </div>
+              </div>
+
+              <div class="setting-row">
+                <div class="setting-row-main">
+                  <strong>Delete all projects</strong>
+                  <p>Permanently remove every project and file from this workspace, including MongoDB when sync is online.</p>
+                </div>
+                <div class="setting-control">
+                  <button class="btn btn-danger btn-sm" type="button" id="data-clear-projects">
+                    <i data-lucide="trash-2"></i>
+                    Delete all
+                  </button>
+                </div>
+              </div>
+
+              <div class="setting-row">
+                <div class="setting-row-main">
+                  <strong>Reset preferences</strong>
+                  <p>Restore theme, editor and execution defaults. Projects and history are untouched.</p>
+                </div>
+                <div class="setting-control">
+                  <button class="btn btn-sm" type="button" id="data-reset-prefs">
+                    <i data-lucide="rotate-ccw"></i>
+                    Reset
+                  </button>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="../js/utils/dom.js"></script>
+  <script src="../js/utils/icons.js"></script>
+  <script src="../js/utils/format.js"></script>
+  <script src="../js/utils/languages.js"></script>
+  <script src="../js/utils/store.js"></script>
+  <script src="../js/utils/db.js"></script>
+  <script src="../js/utils/auth.js"></script>
+  <script src="../js/utils/api.js"></script>
+  <script src="../js/utils/sync.js"></script>
+  <script src="../js/utils/templates.js"></script>
+  <script src="../js/utils/zip.js"></script>
+  <script src="../js/utils/dialog.js"></script>
+  <script src="../js/modules/theme.js"></script>
+  <script src="../js/modules/animations.js"></script>
+  <script src="../js/modules/shell.js"></script>
+  <script src="../js/modules/settings.js"></script>
+</body>
+</html>

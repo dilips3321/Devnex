@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Your local DEVNEX profile: identity, workspace statistics, language mix, achievements and recent execution history." />
+  <meta name="theme-color" content="#f5f3ee" />
+  <title>Profile — DEVNEX</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400..600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/tokens.css" />
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/app.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+  <script>
+    (function () {
+      try {
+        var pref = JSON.parse(localStorage.getItem("devnex.theme") || '"system"');
+        var dark = pref === "dark" || (pref === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+      } catch (err) {
+        document.documentElement.setAttribute("data-theme", window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      }
+    })();
+  </script>
+</head>
+<body data-page="profile">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
+
+    <div class="app-main">
+      <header class="topbar" id="topbar"></header>
+
+      <main class="page" id="main">
+        <header class="page-header">
+          <div>
+            <span class="eyebrow">Local profile</span>
+            <h1>Your developer card</h1>
+            <p>A workspace profile. Stored in MongoDB when Spring Boot is online, with a local copy offline. No account, no sign-in.</p>
+          </div>
+          <div class="page-actions">
+            <a class="btn btn-outline" href="settings.html#profile">
+              <i data-lucide="pencil"></i>
+              Edit profile
+            </a>
+            <a class="btn btn-primary" href="ide.html">
+              <i data-lucide="code-2"></i>
+              Open IDE
+            </a>
+          </div>
+        </header>
+
+        <section class="profile-hero" data-anim="card">
+          <span class="avatar avatar-lg" data-profile-initials aria-hidden="true">DD</span>
+          <div class="profile-id">
+            <h1><span data-profile-name>Devnex Developer</span></h1>
+            <div class="handle" data-profile-handle>@developer</div>
+            <p data-profile-bio>No bio yet. Add one in Settings.</p>
+            <div class="cluster" style="margin-top:12px;gap:16px;flex-wrap:wrap;">
+              <span class="text-xs muted" style="display:inline-flex;align-items:center;gap:6px;">
+                <i data-lucide="mail" style="width:13px;height:13px;"></i>
+                <span data-profile-email>No email added</span>
+              </span>
+              <span class="text-xs muted" style="display:inline-flex;align-items:center;gap:6px;">
+                <i data-lucide="calendar" style="width:13px;height:13px;"></i>
+                Joined <span data-profile-joined>—</span>
+              </span>
+            </div>
+          </div>
+          <div class="profile-actions">
+            <a class="btn btn-outline btn-sm" href="settings.html#profile" id="profile-edit-btn">
+              <i data-lucide="pencil"></i>
+              Edit
+            </a>
+            <button class="btn btn-outline btn-sm" type="button" id="profile-share-btn">
+              <i data-lucide="share-2"></i>
+              Share
+            </button>
+            <a class="btn btn-sm" href="settings.html#data" id="profile-backup-btn">
+              <i data-lucide="download"></i>
+              Backup
+            </a>
+          </div>
+        </section>
+
+        <section class="profile-stats" aria-label="Profile statistics">
+          <article class="profile-stat" data-anim="card">
+            <span data-profile-stat="projects">0</span>
+            <small>Projects</small>
+          </article>
+          <article class="profile-stat" data-anim="card">
+            <span data-profile-stat="files">0</span>
+            <small>Files</small>
+          </article>
+          <article class="profile-stat" data-anim="card">
+            <span data-profile-stat="runs">0</span>
+            <small>Executions</small>
+          </article>
+          <article class="profile-stat" data-anim="card">
+            <span data-profile-stat="success">—</span>
+            <small>Success rate</small>
+          </article>
+        </section>
+
+        <div class="dash-grid">
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h3>Language mix</h3>
+                <p>Files by language across your projects.</p>
+              </div>
+              <i data-lucide="languages" style="width:15px;height:15px;color:var(--accent)"></i>
+            </div>
+            <div class="card-pad" style="padding-top:16px;" id="profile-languages"></div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h3>Achievements</h3>
+                <p>Milestones earned in this workspace.</p>
+              </div>
+              <span class="badge" data-achievement-count>0 / 6</span>
+            </div>
+            <div class="achievements" id="achievements-list"></div>
+          </section>
+        </div>
+
+        <section class="card" style="margin-top:16px;">
+          <div class="card-head">
+            <div>
+              <h3>Recent projects</h3>
+              <p>Pick up where you left off.</p>
+            </div>
+            <a class="section-link" href="projects.html">
+              All projects
+              <i data-lucide="arrow-right"></i>
+            </a>
+          </div>
+          <div class="recent-list" id="profile-projects" style="padding:0 22px;"></div>
+        </section>
+
+        <section class="card" style="margin-top:16px;">
+          <div class="card-head">
+            <div>
+              <h3>Execution history</h3>
+              <p>Runs recorded locally, newest first.</p>
+            </div>
+            <a class="section-link" href="ide.html?panel=history" id="profile-view-history">
+              Open in IDE
+              <i data-lucide="arrow-up-right"></i>
+            </a>
+          </div>
+          <div class="history-table-wrap" id="profile-history-wrap">
+            <table class="data-table" aria-label="Execution history">
+              <thead>
+                <tr>
+                  <th>Status</th>
+                  <th>Language</th>
+                  <th>File</th>
+                  <th>Duration</th>
+                  <th>When</th>
+                </tr>
+              </thead>
+              <tbody id="profile-history-body"></tbody>
+            </table>
+          </div>
+          <div class="empty" id="profile-history-empty" hidden style="padding:34px 20px;">
+            <div class="empty-icon"><i data-lucide="history"></i></div>
+            <h3>No executions yet</h3>
+            <p>Run a file in the IDE and every real result will show up here.</p>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="../js/utils/dom.js"></script>
+  <script src="../js/utils/icons.js"></script>
+  <script src="../js/utils/format.js"></script>
+  <script src="../js/utils/languages.js"></script>
+  <script src="../js/utils/store.js"></script>
+  <script src="../js/utils/db.js"></script>
+  <script src="../js/utils/auth.js"></script>
+  <script src="../js/utils/api.js"></script>
+  <script src="../js/utils/sync.js"></script>
+  <script src="../js/utils/templates.js"></script>
+  <script src="../js/utils/zip.js"></script>
+  <script src="../js/utils/dialog.js"></script>
+  <script src="../js/modules/theme.js"></script>
+  <script src="../js/modules/animations.js"></script>
+  <script src="../js/modules/shell.js"></script>
+  <script src="../js/modules/profile.js"></script>
+</body>
+</html>

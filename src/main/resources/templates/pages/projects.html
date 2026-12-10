@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Browse, search, import and export every DEVNEX project stored locally and synced to MongoDB when Spring Boot is online." />
+  <meta name="theme-color" content="#f5f3ee" />
+  <title>Projects — DEVNEX</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400..600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/tokens.css" />
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/app.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+  <script>
+    (function () {
+      try {
+        var pref = JSON.parse(localStorage.getItem("devnex.theme") || '"system"');
+        var dark = pref === "dark" || (pref === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+      } catch (err) {
+        document.documentElement.setAttribute("data-theme", window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      }
+    })();
+  </script>
+</head>
+<body data-page="projects">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
+
+    <div class="app-main">
+      <header class="topbar" id="topbar"></header>
+
+      <main class="page" id="main">
+        <header class="page-header">
+          <div>
+            <span class="eyebrow">Workspace</span>
+            <h1>Projects</h1>
+            <p>Projects live in your local workspace and mirror to MongoDB when Spring Boot is online. Search by name, description or file, then open in the IDE.</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn btn-outline" type="button" id="import-project-btn">
+              <i data-lucide="upload"></i>
+              Import ZIP
+            </button>
+            <button class="btn btn-primary" type="button" data-new-project>
+              <i data-lucide="plus"></i>
+              New project
+            </button>
+            <input type="file" id="import-zip-input" accept=".zip,application/zip" hidden />
+          </div>
+        </header>
+
+        <div class="projects-toolbar">
+          <div class="input-group projects-search">
+            <i data-lucide="search"></i>
+            <input class="input" id="projects-search" type="search" placeholder="Search projects and files…" autocomplete="off" aria-label="Search projects" />
+          </div>
+
+          <select class="select" id="projects-sort" aria-label="Sort projects" style="min-width:170px;">
+            <option value="updated">Last updated</option>
+            <option value="created">Newest first</option>
+            <option value="name">Name A–Z</option>
+            <option value="files">Most files</option>
+          </select>
+
+          <span class="text-xs muted" id="projects-count" style="margin-left:auto;">Loading…</span>
+
+          <div class="segmented" role="group" aria-label="Project layout">
+            <button type="button" data-view="grid" aria-pressed="true" aria-label="Grid view">
+              <i data-lucide="layout-grid"></i>
+            </button>
+            <button type="button" data-view="list" aria-pressed="false" aria-label="List view">
+              <i data-lucide="list"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="projects-grid" id="projects-container"></div>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="../js/utils/dom.js"></script>
+  <script src="../js/utils/icons.js"></script>
+  <script src="../js/utils/format.js"></script>
+  <script src="../js/utils/languages.js"></script>
+  <script src="../js/utils/store.js"></script>
+  <script src="../js/utils/db.js"></script>
+  <script src="../js/utils/auth.js"></script>
+  <script src="../js/utils/api.js"></script>
+  <script src="../js/utils/sync.js"></script>
+  <script src="../js/utils/templates.js"></script>
+  <script src="../js/utils/zip.js"></script>
+  <script src="../js/utils/dialog.js"></script>
+  <script src="../js/modules/theme.js"></script>
+  <script src="../js/modules/animations.js"></script>
+  <script src="../js/modules/shell.js"></script>
+  <script src="../js/modules/new-project.js"></script>
+  <script src="../js/modules/projects.js"></script>
+</body>
+</html>

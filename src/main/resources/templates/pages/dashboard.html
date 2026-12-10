@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Your DEVNEX workspace: recent projects, runtime status, language mix and execution activity." />
+  <meta name="theme-color" content="#f5f3ee" />
+  <title>Dashboard — DEVNEX</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400..600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/tokens.css" />
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/app.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+  <script>
+    (function () {
+      try {
+        var pref = JSON.parse(localStorage.getItem("devnex.theme") || '"system"');
+        var dark = pref === "dark" || (pref === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+      } catch (err) {
+        document.documentElement.setAttribute("data-theme", window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      }
+    })();
+  </script>
+</head>
+<body data-page="dashboard">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
+
+    <div class="app-main">
+      <header class="topbar" id="topbar"></header>
+
+      <main class="page" id="main">
+        <section class="dash-hero">
+          <div class="dash-hero-greet">
+            <span class="eyebrow" data-greet-time>Good evening</span>
+            <h1><span data-greet-name>Developer</span>, ready to build?</h1>
+            <p>Projects, runtime status and recent executions from your workspace.</p>
+          </div>
+          <div class="dash-hero-actions">
+            <button class="btn btn-primary" type="button" data-new-project>
+              <i data-lucide="plus"></i>
+              New project
+            </button>
+            <a class="btn btn-outline" href="projects.html">
+              <i data-lucide="folder-closed"></i>
+              All projects
+            </a>
+          </div>
+        </section>
+
+        <section class="stat-grid" aria-label="Workspace statistics">
+          <article class="stat-card" data-anim="card">
+            <div class="stat-card-top">
+              <span class="stat-label">Projects</span>
+              <span class="stat-icon"><i data-lucide="folder-closed"></i></span>
+            </div>
+            <span class="stat-value" data-stat="projects">0</span>
+            <span class="stat-foot" data-stat-foot="projects">Loading…</span>
+          </article>
+          <article class="stat-card" data-anim="card">
+            <div class="stat-card-top">
+              <span class="stat-label">Files</span>
+              <span class="stat-icon"><i data-lucide="file-code"></i></span>
+            </div>
+            <span class="stat-value" data-stat="files">0</span>
+            <span class="stat-foot" data-stat-foot="files">Across all projects</span>
+          </article>
+          <article class="stat-card" data-anim="card">
+            <div class="stat-card-top">
+              <span class="stat-label">Executions</span>
+              <span class="stat-icon"><i data-lucide="play"></i></span>
+            </div>
+            <span class="stat-value" data-stat="runs">0</span>
+            <span class="stat-foot" data-stat-foot="runs">Nothing executed yet</span>
+          </article>
+          <article class="stat-card" data-anim="card">
+            <div class="stat-card-top">
+              <span class="stat-label">Success rate</span>
+              <span class="stat-icon"><i data-lucide="activity"></i></span>
+            </div>
+            <span class="stat-value" data-stat="success">0</span>
+            <span class="stat-foot" data-stat-foot="success">Run something to measure</span>
+          </article>
+        </section>
+
+        <div class="dash-grid">
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h3>Execution activity</h3>
+                <p>Runs recorded in the last seven days.</p>
+              </div>
+              <span class="badge">7 days</span>
+            </div>
+            <div class="chart-box">
+              <canvas id="activity-chart" aria-label="Bar chart of executions over the last seven days" role="img"></canvas>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h3>Quick start</h3>
+                <p>Create a project from a working template.</p>
+              </div>
+              <i data-lucide="zap" style="width:15px;height:15px;color:var(--accent)"></i>
+            </div>
+            <div class="quick-grid" id="quick-start"></div>
+          </section>
+        </div>
+
+        <div class="dash-grid">
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h3>Recent projects</h3>
+                <p>Jump back into what you were building.</p>
+              </div>
+              <a class="section-link" href="projects.html" data-all-projects>
+                View all
+                <i data-lucide="arrow-right"></i>
+              </a>
+            </div>
+            <div class="recent-list" id="recent-projects"></div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h3>Language mix</h3>
+                <p>File distribution by language.</p>
+              </div>
+            </div>
+            <div class="chart-box" style="height:206px;">
+              <canvas id="language-chart" aria-label="Doughnut chart of languages used across projects" role="img"></canvas>
+            </div>
+            <div class="chart-legend" id="language-legend"></div>
+          </section>
+        </div>
+
+        <div class="dash-grid">
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h3>Language breakdown</h3>
+                <p>The languages present in your projects.</p>
+              </div>
+            </div>
+            <div style="padding:18px 22px 22px;">
+              <div class="lang-list" id="language-bars"></div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h3>Runtime status</h3>
+                <p>Where each execution engine lives.</p>
+              </div>
+              <a class="section-link" href="settings.html#execution">
+                Configure
+                <i data-lucide="arrow-right"></i>
+              </a>
+            </div>
+            <div class="runtime-list" id="runtime-status"></div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="../js/utils/dom.js"></script>
+  <script src="../js/utils/icons.js"></script>
+  <script src="../js/utils/format.js"></script>
+  <script src="../js/utils/languages.js"></script>
+  <script src="../js/utils/store.js"></script>
+  <script src="../js/utils/db.js"></script>
+  <script src="../js/utils/auth.js"></script>
+  <script src="../js/utils/api.js"></script>
+  <script src="../js/utils/sync.js"></script>
+  <script src="../js/utils/templates.js"></script>
+  <script src="../js/utils/zip.js"></script>
+  <script src="../js/utils/dialog.js"></script>
+  <script src="../js/modules/theme.js"></script>
+  <script src="../js/modules/animations.js"></script>
+  <script src="../js/modules/shell.js"></script>
+  <script src="../js/modules/new-project.js"></script>
+  <script src="../js/modules/dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="The DEVNEX IDE workspace: Monaco editing, file explorer, tabs, sandboxed preview, console, problems, stdin and execution history." />
+  <meta name="theme-color" content="#f5f3ee" />
+  <title>IDE Workspace — DEVNEX</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400..600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/tokens.css" />
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/ide.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+  <script>
+    (function () {
+      try {
+        var pref = JSON.parse(localStorage.getItem("devnex.theme") || '"system"');
+        var dark = pref === "dark" || (pref === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+      } catch (err) {
+        document.documentElement.setAttribute("data-theme", window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      }
+    })();
+  </script>
+</head>
+<body class="ide-body" data-page="ide">
+  <a class="skip-link" href="#monaco-host">Skip to editor</a>
+
+  <div class="ide-app" id="ide-app">
+    <header class="ide-topbar">
+      <a class="ide-brand" href="dashboard.html" aria-label="DEVNEX dashboard">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M6.4 6.5 11.9 12 6.4 17.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M13.5 17.5h4.3" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" />
+          </svg>
+        </span>
+        <span class="ide-brand-name">DEVNEX<small>IDE workspace</small></span>
+      </a>
+
+      <button class="ide-project" type="button" id="project-name-btn" aria-haspopup="menu" aria-expanded="false">
+        <i data-lucide="folder-closed"></i>
+        <span class="proj-name" id="project-name">Loading project…</span>
+        <i data-lucide="chevron-down"></i>
+      </button>
+
+      <span class="save-state" id="save-state">
+        <i data-lucide="check"></i>
+        <span id="save-state-label">Saved</span>
+      </span>
+
+      <div class="ide-topbar-spacer"></div>
+
+      <label class="lang-select" title="Language of the active file">
+        <i data-lucide="braces"></i>
+        <select id="lang-select" aria-label="Active file language"></select>
+      </label>
+
+      <div class="ide-topbar-actions">
+        <button class="icon-btn" type="button" id="quick-open-btn" aria-label="Quick open file" title="Quick open (Ctrl/Cmd + P)">
+          <i data-lucide="search"></i>
+        </button>
+        <button class="icon-btn" type="button" id="commands-btn" aria-label="Command palette" title="Command palette (Ctrl/Cmd + Shift + P)">
+          <i data-lucide="command"></i>
+        </button>
+        <button class="icon-btn hide-sm" type="button" id="format-btn" aria-label="Format document" title="Format document">
+          <i data-lucide="align-left"></i>
+        </button>
+        <button class="icon-btn hide-sm" type="button" id="zen-btn" aria-label="Zen mode" title="Zen mode">
+          <i data-lucide="maximize-2"></i>
+        </button>
+        <button class="icon-btn hide-sm" type="button" id="settings-editor-btn" aria-label="Editor settings" title="Editor settings">
+          <i data-lucide="sliders-horizontal"></i>
+        </button>
+
+        <span class="ide-sep"></span>
+
+        <button class="btn btn-sm hide-sm" type="button" id="save-btn">
+          <i data-lucide="save"></i>
+          Save
+        </button>
+        <button class="btn btn-danger btn-sm" type="button" id="stop-btn" hidden>
+          <i data-lucide="square"></i>
+          Stop
+        </button>
+        <button class="btn btn-primary btn-sm ide-run-btn" type="button" id="run-btn" aria-busy="false" title="Run active file (Ctrl/Cmd + Enter)">
+          <i data-lucide="play"></i>
+          Run
+        </button>
+      </div>
+
+      <div class="menu ide-project-menu" id="project-menu" hidden role="menu">
+        <div class="menu-label">Project</div>
+        <button class="menu-item" type="button" role="menuitem" data-menu-rename>
+          <i data-lucide="pencil"></i>
+          Rename project
+        </button>
+        <button class="menu-item" type="button" role="menuitem" data-menu-duplicate>
+          <i data-lucide="copy"></i>
+          Duplicate project
+        </button>
+        <button class="menu-item" type="button" role="menuitem" data-menu-export>
+          <i data-lucide="archive"></i>
+          Export as ZIP
+        </button>
+        <button class="menu-item" type="button" role="menuitem" data-menu-import>
+          <i data-lucide="upload"></i>
+          Import files…
+        </button>
+        <div class="menu-sep"></div>
+        <button class="menu-item" type="button" role="menuitem" data-menu-new-file>
+          <i data-lucide="file-plus"></i>
+          New file
+        </button>
+        <button class="menu-item" type="button" role="menuitem" data-menu-projects>
+          <i data-lucide="folder-closed"></i>
+          All projects
+        </button>
+        <button class="menu-item" type="button" role="menuitem" data-menu-settings>
+          <i data-lucide="settings"></i>
+          IDE settings
+        </button>
+        <div class="menu-sep"></div>
+        <button class="menu-item danger" type="button" role="menuitem" data-menu-delete>
+          <i data-lucide="trash-2"></i>
+          Delete project
+        </button>
+      </div>
+    </header>
+
+    <div class="ide-main">
+      <nav class="activity-rail" id="activity-rail" aria-label="Workspace panels">
+        <button class="rail-btn is-active" type="button" data-view="explorer" aria-label="Explorer" title="Explorer">
+          <i data-lucide="files"></i>
+        </button>
+        <button class="rail-btn" type="button" data-view="search" aria-label="Search in files" title="Search in files">
+          <i data-lucide="search"></i>
+        </button>
+        <button class="rail-btn" type="button" data-view="history" aria-label="Execution history" title="Execution history">
+          <i data-lucide="history"></i>
+        </button>
+        <span class="rail-spacer"></span>
+        <button class="rail-btn" type="button" data-theme-toggle aria-label="Toggle theme" title="Toggle theme">
+          <i data-lucide="sun-moon"></i>
+        </button>
+        <a class="rail-btn" href="settings.html" aria-label="Settings" title="Settings">
+          <i data-lucide="settings"></i>
+        </a>
+      </nav>
+
+      <aside class="ide-side" id="ide-side" aria-label="Side panel">
+        <div class="side-head">
+          <span class="side-title" id="side-title">Explorer</span>
+          <div class="side-actions">
+            <button class="icon-btn" type="button" data-explorer-new-file aria-label="New file" title="New file">
+              <i data-lucide="file-plus"></i>
+            </button>
+            <button class="icon-btn" type="button" data-explorer-new-folder aria-label="New folder" title="New folder">
+              <i data-lucide="folder-plus"></i>
+            </button>
+            <button class="icon-btn" type="button" data-explorer-collapse aria-label="Collapse folders" title="Collapse all folders">
+              <i data-lucide="chevrons-down-up"></i>
+            </button>
+            <button class="icon-btn" type="button" data-explorer-refresh aria-label="Refresh explorer" title="Refresh">
+              <i data-lucide="refresh-cw"></i>
+            </button>
+            <button class="icon-btn hide-sm" type="button" data-explorer-import aria-label="Import files" title="Import files">
+              <i data-lucide="upload"></i>
+            </button>
+            <button class="icon-btn" type="button" data-side-close aria-label="Close panel" title="Close panel">
+              <i data-lucide="x"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="side-view is-active" data-side-view="explorer" data-view="explorer">
+          <div class="explorer" id="file-tree"></div>
+        </div>
+
+        <div class="side-view" data-side-view="search" data-view="search">
+          <div class="side-search-input">
+            <i data-lucide="search"></i>
+            <input id="project-search" type="search" placeholder="Search file contents…" autocomplete="off" aria-label="Search project files" />
+            <button class="icon-btn" type="button" id="search-clear" aria-label="Clear search" title="Clear">
+              <i data-lucide="x"></i>
+            </button>
+          </div>
+          <div class="search-meta" id="search-meta">Type at least 2 characters</div>
+          <div class="search-results" id="search-results"></div>
+        </div>
+
+        <div class="side-view" data-side-view="history" data-view="history">
+          <div class="side-history-list" id="side-history-list"></div>
+        </div>
+      </aside>
+
+      <div class="resizer-v" id="explorer-resizer" role="separator" aria-orientation="vertical" aria-label="Resize explorer"></div>
+
+      <div class="editor-region">
+        <div class="editor-tabs-bar">
+          <div class="editor-tabs" id="editor-tabs" role="tablist" aria-label="Open files"></div>
+          <div class="tabs-actions">
+            <button class="icon-btn" type="button" id="tabs-close-all" aria-label="Close all tabs" title="Close all tabs">
+              <i data-lucide="x"></i>
+            </button>
+            <button class="icon-btn" type="button" data-toggle-side aria-label="Toggle explorer" title="Toggle explorer (Ctrl/Cmd + B)">
+              <i data-lucide="panel-left"></i>
+            </button>
+            <button class="icon-btn" type="button" id="console-toggle-btn" aria-label="Toggle output panel" title="Toggle output panel (Ctrl/Cmd + `)">
+              <i data-lucide="panel-bottom"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="editor-host">
+          <div id="monaco-host"></div>
+
+          <div class="editor-loading" id="editor-loading">
+            <div class="spinner"></div>
+            <span>Loading Monaco Editor…</span>
+          </div>
+
+          <div class="editor-fallback" id="editor-fallback">
+            <div class="empty-icon"><i data-lucide="alert-triangle"></i></div>
+            <h3>Editor unavailable</h3>
+            <p id="editor-fallback-message">Monaco Editor could not be loaded from the CDN.</p>
+            <div class="cluster">
+              <button class="btn btn-primary btn-sm" type="button" id="monaco-retry">
+                <i data-lucide="refresh-cw"></i>
+                Retry
+              </button>
+              <a class="btn btn-sm" href="settings.html#editor">
+                <i data-lucide="settings"></i>
+                Settings
+              </a>
+            </div>
+          </div>
+
+          <div class="editor-empty" id="editor-empty">
+            <span class="editor-empty-mark"><i data-lucide="file-code-2"></i></span>
+            <h3>No file open</h3>
+            <p>Create a file or open one from the explorer to start editing.</p>
+            <div class="cluster">
+              <button class="btn btn-primary btn-sm" type="button" id="empty-new-file">
+                <i data-lucide="file-plus"></i>
+                New file
+              </button>
+              <button class="btn btn-sm" type="button" id="empty-open-project">
+                <i data-lucide="folder-closed"></i>
+                Open project
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="resizer-h" id="console-resizer" role="separator" aria-orientation="horizontal" aria-label="Resize output panel"></div>
+
+        <section class="ide-console" id="ide-console" aria-label="Output console">
+          <div class="console-bar" role="tablist" aria-label="Console panels">
+            <button class="console-tab is-active" type="button" role="tab" aria-selected="true" data-console-tab="output">
+              <i data-lucide="terminal"></i>
+              Output
+            </button>
+            <button class="console-tab" type="button" role="tab" aria-selected="false" data-console-tab="problems">
+              <i data-lucide="alert-circle"></i>
+              Problems
+              <span class="tab-count" id="problems-count">0</span>
+            </button>
+            <button class="console-tab" type="button" role="tab" aria-selected="false" data-console-tab="preview">
+              <i data-lucide="monitor"></i>
+              Preview
+            </button>
+            <button class="console-tab" type="button" role="tab" aria-selected="false" data-console-tab="history">
+              <i data-lucide="history"></i>
+              History
+            </button>
+
+            <div class="console-bar-actions">
+              <span class="pill hide-sm" id="runtime-chip">In-browser</span>
+              <button class="icon-btn" type="button" data-console-clear aria-label="Clear output" title="Clear output">
+                <i data-lucide="trash-2"></i>
+              </button>
+              <button class="icon-btn" type="button" data-console-copy aria-label="Copy output" title="Copy output">
+                <i data-lucide="copy"></i>
+              </button>
+              <button class="icon-btn" type="button" data-console-collapse aria-label="Collapse output panel" title="Collapse">
+                <i data-lucide="chevron-down"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="console-panels">
+            <div class="console-panel is-active" data-panel="output">
+              <div class="console-toolbar">
+                <span class="grow">Execution output</span>
+                <span class="pill">stdout · stderr</span>
+              </div>
+              <div class="console-output" id="console-output"></div>
+              <div class="stdin-panel" style="flex:0 0 96px;">
+                <textarea class="stdin-area" id="stdin-area" placeholder="Standard input for the next run…" spellcheck="false" aria-label="Standard input"></textarea>
+                <div class="stdin-note">
+                  <i data-lucide="keyboard"></i>
+                  Pipelines read this text as stdin. Saved per project.
+                </div>
+              </div>
+            </div>
+
+            <div class="console-panel" data-panel="preview">
+              <div class="console-toolbar">
+                <span class="grow mono text-xs" id="preview-label">sandbox://preview</span>
+                <span class="pill">sandboxed iframe</span>
+                <button class="btn btn-sm" type="button" data-preview-reload>
+                  <i data-lucide="refresh-cw"></i>
+                  Reload
+                </button>
+              </div>
+              <div class="preview-panel">
+                <div class="preview-frame-wrap">
+                  <iframe
+                    class="preview-frame"
+                    id="preview-frame"
+                    title="Sandboxed project preview"
+                    sandbox="allow-scripts allow-modals allow-forms allow-popups"
+                    referrerpolicy="no-referrer"
+                  ></iframe>
+                  <div class="preview-placeholder" id="preview-placeholder">
+                    <i data-lucide="monitor"></i>
+                    <strong>Preview appears here</strong>
+                    <span id="preview-placeholder-note">Run an HTML, CSS or JavaScript file. Web output renders in a sandboxed iframe.</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="console-panel" data-panel="problems">
+              <div class="console-toolbar">
+                <span class="grow">Runtime errors and compiler diagnostics</span>
+                <span class="pill">live</span>
+              </div>
+              <div class="problems-list" id="problems-list"></div>
+            </div>
+
+            <div class="console-panel" data-panel="history">
+              <div class="console-toolbar">
+                <span class="grow">Stored execution history</span>
+                <button class="btn btn-sm" type="button" data-history-refresh>
+                  <i data-lucide="refresh-cw"></i>
+                  Refresh
+                </button>
+              </div>
+              <div class="history-panel-list" id="history-panel-list"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <footer class="ide-statusbar" id="ide-statusbar">
+      <button class="status-item" type="button" id="status-zen-exit" hidden title="Exit zen mode">
+        <i data-lucide="minimize-2"></i>
+        Exit zen
+      </button>
+      <span class="status-item" id="status-message">Ready</span>
+      <button class="status-item" type="button" id="status-problems" title="Open problems">No problems</button>
+      <span class="status-spacer"></span>
+      <span class="status-item hide-sm" id="status-storage">—</span>
+      <button class="status-item" type="button" id="status-language" title="Change file language">Plain Text</button>
+      <span class="status-item" id="status-cursor">Ln 1, Col 1</span>
+      <button class="status-item" type="button" id="status-indent" title="Editor indentation">Spaces: 2</button>
+      <span class="status-item" id="status-encoding">UTF-8</span>
+      <button class="status-item" type="button" id="status-output" title="Toggle output panel">
+        <i data-lucide="terminal"></i>
+        Output
+      </button>
+      <button class="status-item" type="button" id="status-runtime" title="Runtime information">
+        <span class="status-dot-status" id="status-runtime-dot"></span>
+        <span id="status-runtime-label">In-browser</span>
+      </button>
+    </footer>
+  </div>
+
+  <div class="run-overlay" id="run-overlay" aria-live="polite">
+    <div class="run-overlay-card">
+      <div class="spinner"></div>
+      <span id="run-overlay-text">Running…</span>
+    </div>
+  </div>
+
+  <div class="palette-overlay" id="palette-overlay">
+    <div class="palette" role="dialog" aria-modal="true" aria-label="Quick open">
+      <div class="palette-input-wrap">
+        <i data-lucide="search"></i>
+        <input class="palette-input" id="palette-input" type="text" placeholder="Search files by name or path…" autocomplete="off" spellcheck="false" />
+      </div>
+      <div class="palette-list" id="palette-list"></div>
+      <div class="palette-empty" id="palette-empty" hidden>No matching files</div>
+      <div class="palette-foot">
+        <span><span class="kbd">↑</span><span class="kbd">↓</span> navigate</span>
+        <span><span class="kbd">↵</span> open</span>
+        <span><span class="kbd">esc</span> close</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="scrim" id="ide-scrim" data-side-close></div>
+  <input type="file" id="file-input" multiple hidden />
+
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.52.0/min/vs/loader.js"></script>
+  <script src="../js/utils/dom.js"></script>
+  <script src="../js/utils/icons.js"></script>
+  <script src="../js/utils/format.js"></script>
+  <script src="../js/utils/languages.js"></script>
+  <script src="../js/utils/store.js"></script>
+  <script src="../js/utils/db.js"></script>
+  <script src="../js/utils/auth.js"></script>
+  <script src="../js/utils/api.js"></script>
+  <script src="../js/utils/sync.js"></script>
+  <script src="../js/utils/templates.js"></script>
+  <script src="../js/utils/zip.js"></script>
+  <script src="../js/utils/dialog.js"></script>
+  <script src="../js/modules/theme.js"></script>
+  <script src="../js/modules/animations.js"></script>
+  <script src="../js/components/ide/tabs.js"></script>
+  <script src="../js/components/ide/console.js"></script>
+  <script src="../js/components/ide/explorer.js"></script>
+  <script src="../js/components/ide/statusbar.js"></script>
+  <script src="../js/components/ide/search.js"></script>
+  <script src="../js/components/ide/palette.js"></script>
+  <script src="../js/components/ide/history.js"></script>
+  <script src="../js/executors/index.js"></script>
+  <script src="../js/executors/web.js"></script>
+  <script src="../js/executors/typescript.js"></script>
+  <script src="../js/executors/python.js"></script>
+  <script src="../js/executors/sql.js"></script>
+  <script src="../js/executors/remote.js"></script>
+  <script src="../js/ide.js"></script>
+</body>
+</html>

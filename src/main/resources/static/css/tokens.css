@@ -1,0 +1,192 @@
+/* ============================================================
+   DEVNEX — Design tokens
+   Light is the primary theme; dark is a first-class counterpart.
+   ============================================================ */
+
+:root {
+  color-scheme: light;
+
+  /* Type */
+  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --text-2xs: 10px;
+  --text-xs: 11.5px;
+  --text-sm: 13px;
+  --text-base: 14.5px;
+  --text-md: 16px;
+  --text-lg: 18px;
+  --text-xl: 22px;
+  --text-2xl: 28px;
+  --text-3xl: 36px;
+  --text-display: clamp(40px, 6vw, 76px);
+
+  /* Surfaces — warm paper, crisp white cards, charcoal ink */
+  --paper: #f5f3ee;
+  --paper-raised: #faf9f6;
+  --surface: #ffffff;
+  --surface-2: #f8f7f3;
+  --surface-3: #efede6;
+  --surface-inverse: #14171a;
+  --surface-glass: rgba(255, 255, 255, 0.72);
+
+  /* Ink */
+  --ink: #15181b;
+  --ink-2: #3c434a;
+  --ink-3: #6d747c;
+  --ink-4: #949a9f;
+  --ink-inverse: #f8f7f3;
+
+  /* Lines */
+  --line: #e5e1d8;
+  --line-2: #d8d3c8;
+  --line-strong: #c6c0b3;
+  --line-inverse: rgba(255, 255, 255, 0.1);
+
+  /* Brand — vermilion signal + forest support */
+  --accent: #e2522a;
+  --accent-hover: #c9441f;
+  --accent-active: #ad3a19;
+  --accent-ink: #a83a18;
+  --accent-soft: #fbe8e1;
+  --accent-soft-2: #f6d7cb;
+  --accent-contrast: #ffffff;
+
+  --support: #1c7a5e;
+  --support-soft: #e2f2ec;
+  --info: #2e5fa3;
+  --info-soft: #e7eef9;
+  --warn: #a9741c;
+  --warn-soft: #fbf1dc;
+  --danger: #bc372c;
+  --danger-hover: #a22b22;
+  --danger-soft: #fbe7e5;
+
+  /* Editor syntax surfaces */
+  --code-bg: #fbfaf7;
+  --code-line: #ece9e1;
+  --code-gutter: #a6a096;
+  --code-active-line: #f2efe7;
+  --syntax-keyword: #b83a1b;
+  --syntax-string: #1b7a5a;
+  --syntax-number: #9a5b00;
+  --syntax-comment: #8b8f8c;
+  --syntax-function: #2d5fa5;
+  --syntax-type: #7b3f9c;
+  --syntax-tag: #a63a2d;
+  --syntax-attr: #8a5a12;
+
+  /* Radii */
+  --r-xs: 5px;
+  --r-sm: 8px;
+  --r-md: 11px;
+  --r-lg: 16px;
+  --r-xl: 22px;
+  --r-2xl: 30px;
+  --r-pill: 999px;
+
+  /* Elevation */
+  --shadow-xs: 0 1px 2px rgba(21, 24, 27, 0.05);
+  --shadow-sm: 0 2px 8px rgba(21, 24, 27, 0.06), 0 1px 2px rgba(21, 24, 27, 0.04);
+  --shadow-md: 0 12px 32px -12px rgba(21, 24, 27, 0.16), 0 2px 6px rgba(21, 24, 27, 0.04);
+  --shadow-lg: 0 26px 60px -24px rgba(21, 24, 27, 0.26), 0 4px 14px rgba(21, 24, 27, 0.05);
+  --shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  --focus-ring: 0 0 0 3px rgba(226, 82, 42, 0.25);
+  --focus-ring-inverse: 0 0 0 3px rgba(255, 255, 255, 0.18);
+
+  /* Layout */
+  --sidebar-w: 254px;
+  --topbar-h: 64px;
+  --content-max: 1320px;
+  --gutter: 32px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --dur-fast: 140ms;
+  --dur-base: 220ms;
+  --dur-slow: 420ms;
+
+  /* Chart palette */
+  --chart-1: #e2522a;
+  --chart-2: #1c7a5e;
+  --chart-3: #2e5fa3;
+  --chart-4: #a9741c;
+  --chart-5: #7b3f9c;
+  --chart-6: #6d747c;
+  --chart-grid: #e9e5dc;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --paper: #0b0e10;
+  --paper-raised: #0f1316;
+  --surface: #12171a;
+  --surface-2: #171d20;
+  --surface-3: #1e2529;
+  --surface-inverse: #f3f1ec;
+  --surface-glass: rgba(18, 23, 26, 0.72);
+
+  --ink: #f2f0ea;
+  --ink-2: #c4c8ca;
+  --ink-3: #8f979c;
+  --ink-4: #6b747a;
+  --ink-inverse: #12171a;
+
+  --line: #242b30;
+  --line-2: #2c353b;
+  --line-strong: #3a464d;
+  --line-inverse: rgba(0, 0, 0, 0.14);
+
+  --accent: #ff6b3d;
+  --accent-hover: #ff8059;
+  --accent-active: #f1562a;
+  --accent-ink: #ff9a7a;
+  --accent-soft: #2b1710;
+  --accent-soft-2: #3a1e14;
+  --accent-contrast: #16100d;
+
+  --support: #47c69b;
+  --support-soft: #10261f;
+  --info: #7aa9e8;
+  --info-soft: #14202f;
+  --warn: #e3b45c;
+  --warn-soft: #2a2213;
+  --danger: #f07a70;
+  --danger-hover: #ff8f85;
+  --danger-soft: #2c1614;
+
+  --code-bg: #0f1417;
+  --code-line: #232a2f;
+  --code-gutter: #5f6a70;
+  --code-active-line: #161c20;
+  --syntax-keyword: #ff8a66;
+  --syntax-string: #7fd6ac;
+  --syntax-number: #e8c07a;
+  --syntax-comment: #6f7a80;
+  --syntax-function: #84b4f4;
+  --syntax-type: #c9a4ea;
+  --syntax-tag: #ff8d7e;
+  --syntax-attr: #eac27e;
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 14px 36px -14px rgba(0, 0, 0, 0.7), 0 2px 6px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 30px 70px -28px rgba(0, 0, 0, 0.85), 0 4px 16px rgba(0, 0, 0, 0.4);
+  --shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --focus-ring: 0 0 0 3px rgba(255, 107, 61, 0.28);
+  --focus-ring-inverse: 0 0 0 3px rgba(255, 255, 255, 0.16);
+
+  --chart-grid: #232b30;
+}
+
+/* Users who ask for less motion */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur-base: 0ms;
+    --dur-slow: 0ms;
+  }
+}
