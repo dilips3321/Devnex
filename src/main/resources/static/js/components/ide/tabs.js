@@ -29,7 +29,13 @@
           title: NS.tree.pathOf(this.handlers.project ? this.handlers.project() : { files: [] }, file) || file.name,
           dataset: { fileId: file.id },
         }, [
-          el("span", { class: "editor-tab-icon", text: lang.short, title: lang.name }),
+          el("span", {
+            class: "editor-tab-icon",
+            title: lang.name,
+            "aria-label": lang.name,
+            style: "color:" + (lang.color || ""),
+            html: (NS.languages.iconSvg ? NS.languages.iconSvg(lang.id) : NS.dom.escapeHTML(lang.short || "")),
+          }),
           el("span", { class: "editor-tab-name", text: file.name }),
           isDirty ? el("span", { class: "editor-tab-dirty", title: "Unsaved changes" }) : null,
           el("button", { class: "editor-tab-close", type: "button", "aria-label": "Close " + file.name, dataset: { close: file.id } }, [

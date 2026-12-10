@@ -26,7 +26,7 @@
           const lang = NS.languages.get(run.language);
           const button = el("button", { class: "history-item", type: "button", title: "View execution" }, [
             el("div", { class: "history-item-top" }, [
-              el("span", { class: "hi-lang", style: "color:" + lang.color, text: lang.short }),
+              el("span", { class: "hi-lang", style: "color:" + lang.color, html: (NS.languages.iconSvg ? NS.languages.iconSvg(lang.id) : NS.dom.escapeHTML(lang.short || "")), title: lang.name }),
               el("span", { text: run.fileName || lang.name }),
               el("span", { class: "hi-status " + (run.status === "success" ? "ok" : "fail"), text: run.status === "success" ? "OK" : run.status === "cancelled" ? "STOP" : "ERR" }),
             ]),

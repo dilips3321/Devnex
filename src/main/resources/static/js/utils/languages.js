@@ -44,6 +44,44 @@
     rust: "rust",
   };
 
+  const SVG_FILES = {
+    html: "HTML5.svg",
+    css: "CSS3.svg",
+    javascript: "JavaScript.svg",
+    typescript: "TypeScript.svg",
+    python: "Python.svg",
+    sql: "SQLite.svg",
+    java: "Java.svg",
+    c: "C.svg",
+    cpp: "C++-(CPlusPlus).svg",
+    csharp: "C#-(CSharp).svg",
+    go: "Go.svg",
+    php: "PHP.svg",
+    ruby: "Ruby.svg",
+    kotlin: "Kotlin.svg",
+    rust: "Rust.svg",
+    json: "JSON.svg",
+    markdown: "Markdown.svg",
+  };
+
+  function iconUrl(id) {
+    const file = SVG_FILES[id];
+    if (!file) return "";
+    const base = (NS.dom && NS.dom.basePath) ? NS.dom.basePath() : (/\/pages\//.test(window.location.pathname) ? "../" : "");
+    return base + "svg/" + encodeURIComponent(file).replace(/%2F/g, "/");
+  }
+
+  function iconHtml(id, className) {
+    const lang = byId[id] || byId.plaintext;
+    const url = iconUrl(id);
+    const cls = className ? " " + className : "";
+    if (url) {
+      return '<img class="lang-svg' + cls + '" src="' + url + '" alt="' + (lang.name || id) + '" loading="lazy" decoding="async" />';
+    }
+    const short = (lang.short || "TXT").slice(0, 4);
+    return '<span class="lang-svg-fallback' + cls + '">' + short.replace(/&/g,"&amp;").replace(/</g,"&lt;") + '</span>';
+  }
+
   const languages = {
     all: LANGUAGES,
     executable: LANGUAGES.filter((lang) => lang.mode !== "data"),
@@ -68,6 +106,15 @@
     },
     colorFor(id) {
       return languages.get(id).color;
+    },
+    iconSvg(id) {
+      return iconHtml(id);
+    },
+    iconHtml(id, className) {
+      return iconHtml(id, className);
+    },
+    iconUrl(id) {
+      return iconUrl(id);
     },
     fileNameFor(id, base) {
       const lang = languages.get(id);

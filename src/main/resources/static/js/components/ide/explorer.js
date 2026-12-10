@@ -171,8 +171,9 @@
             : el("span", {
                 class: "tree-icon lang-icon",
                 style: "color:" + lang.color,
-                text: lang.short,
+                html: (NS.languages.iconSvg ? NS.languages.iconSvg(lang.id) : NS.dom.escapeHTML(lang.short || "")),
                 title: lang.name,
+                "aria-label": lang.name,
               }),
           el("span", { class: "tree-label", text: node.name }),
           el("button", { class: "tree-action", type: "button", "aria-label": "More actions for " + node.name }, [

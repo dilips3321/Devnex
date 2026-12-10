@@ -95,7 +95,7 @@
           type: "button",
           dataset: { index: String(index) },
         }, [
-          el("span", { class: "pi-icon", text: item.language.short, style: "color:" + item.language.color }),
+          el("span", { class: "pi-icon", style: "color:" + item.language.color, html: (NS.languages.iconSvg ? NS.languages.iconSvg(item.language.id) : NS.dom.escapeHTML(item.language.short || "")), title: item.language.name }),
           el("span", { text: item.file.name }),
           el("span", { class: "pi-path", text: item.path }),
         ]);

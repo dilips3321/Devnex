@@ -202,7 +202,11 @@
       }
       if (!project) {
         project = NS.templates.blank("Untitled Project");
-        project.files.push(NS.tree.makeFile("main.py", "print('Hello from DEVNEX')\n"));
+        const javaName = "Main.java";
+        const javaCode = (NS.templates && typeof NS.templates.boilerplate === "function")
+          ? NS.templates.boilerplate(javaName, "java")
+          : "public class Main {\n    public static void main(String[] args) {\n        System.out.println(\"Hello, DEVNEX!\");\n    }\n}\n";
+        project.files.push(NS.tree.makeFile(javaName, javaCode));
         const signedIn = !!(NS.auth && NS.auth.isSignedIn && NS.auth.isSignedIn());
         if (signedIn) {
           try { await NS.db.putProject(project); } catch (_) { this.guestMode = true; }
@@ -1164,9 +1168,7 @@
     }
 
     suggestionForFile(parentId) {
-      const active = this.activeFile();
-      if (active && active.language) return NS.languages.fileNameFor(active.language, "untitled");
-      return "untitled.js";
+      return "Main.java";
     }
 
     async createFolder(parentId) {
@@ -1502,6 +1504,24 @@
       stack.forEach((it) => push(it.line, it.col, it.col + 1, "Unclosed '" + it.ch + "'.", S.Error));
 
       // Language-specific lightweight checks.
+      if (lang === "java") {
+        const base = String(fileName || "").replace(/\.[^.]+$/, "").trim();
+        const m = src.match(/\bpublic\s+(?:(?:abstract|final|sealed|strictfp)\s+)*(?:class|interface|enum|record)\s+([A-Za-z_$][A-Za-z0-9_$]*)\b/);
+        if (m && base && m[1] !== base) {
+          const idx = m.index || 0;
+          const before = src.slice(0, idx);
+          const lineNumber = before.split(/\r?\n/).length;
+          const col = (before.length - before.lastIndexOf("\n"));
+          push(
+            lineNumber,
+            col,
+            col + m[0].length,
+            "Public " + (m[0].match(/\b(class|interface|enum|record)\b/) || ["type"])[0] + " '" + m[1] + "' must match file name '" + base + ".java'.",
+            S.Error
+          );
+        }
+      }
+
       if (lang === "python") {
         for (let i = 0; i < lines.length; i++) {
           const line = lines[i];

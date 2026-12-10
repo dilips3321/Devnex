@@ -413,10 +413,19 @@
 }
 
 .tree-icon.lang-icon {
+  width: 16px;
+  height: 16px;
   font-family: var(--font-mono);
   font-size: 8px;
   font-weight: 700;
   letter-spacing: -0.02em;
+}
+.tree-icon.lang-icon svg,
+.tree-icon.lang-icon img {
+  width: 15px;
+  height: 15px;
+  display: block;
+  object-fit: contain;
 }
 
 .tree-label {
@@ -612,11 +621,18 @@
 }
 
 .history-item-top .hi-lang {
+  width: 16px;
+  height: 16px;
+  display: inline-grid;
+  place-items: center;
   color: var(--ink);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.03em;
+  flex: none;
 }
+.history-item-top .hi-lang svg,
+.history-item-top .hi-lang img { width: 14px; height: 14px; display: block; object-fit: contain; }
 
 .history-item-top .hi-status {
   margin-left: auto;
@@ -773,14 +789,25 @@
 }
 
 .editor-tab-icon {
+  width: 16px;
+  height: 16px;
+  display: inline-grid;
+  place-items: center;
   font-family: var(--font-mono);
   font-size: 8px;
   font-weight: 700;
   color: var(--ink-4);
   flex: none;
 }
+.editor-tab-icon svg,
+.editor-tab-icon img {
+  width: 14px;
+  height: 14px;
+  display: block;
+  object-fit: contain;
+}
 
-.editor-tab.is-active .editor-tab-icon { color: var(--accent); }
+.editor-tab.is-active .editor-tab-icon { color: inherit; }
 
 .editor-tab-name {
   flex: 1;
@@ -1566,6 +1593,9 @@ button.status-item:hover {
 
 .palette-item .pi-icon {
   width: 18px;
+  height: 18px;
+  display: inline-grid;
+  place-items: center;
   font-family: var(--font-mono);
   font-size: 8px;
   font-weight: 700;
@@ -1573,6 +1603,8 @@ button.status-item:hover {
   text-align: center;
   flex: none;
 }
+.palette-item .pi-icon svg,
+.palette-item .pi-icon img { width: 14px; height: 14px; display: block; object-fit: contain; }
 
 .palette-item .pi-path {
   margin-left: auto;
