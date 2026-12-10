@@ -26,6 +26,7 @@
       this.tabs = qsa("[data-console-tab]", root);
       this.output = [];
       this.problems = [];
+      this.markerProblems = [];
       this.raw = "";
       this.currentTab = "output";
       this.lastPreview = "";
@@ -254,29 +255,38 @@
       this.updateProblemBadge();
     }
 
+    allProblems() {
+      const runtime = Array.isArray(this.problems) ? this.problems : [];
+      const markers = Array.isArray(this.markerProblems) ? this.markerProblems : [];
+      // Runtime problems first, then editor diagnostics.
+      return runtime.concat(markers);
+    }
+
     updateProblemBadge() {
       if (!this.problemsCount) return;
-      const errors = this.problems.filter((problem) => problem.severity === "error").length;
-      this.problemsCount.textContent = String(this.problems.length);
+      const all = this.allProblems();
+      const errors = all.filter((problem) => problem.severity === "error").length;
+      this.problemsCount.textContent = String(all.length);
       this.problemsCount.classList.toggle("is-error", errors > 0);
-      if (this.handlers.onProblems) this.handlers.onProblems(this.problems);
+      if (this.handlers.onProblems) this.handlers.onProblems(all);
     }
 
     renderProblems() {
       if (!this.problemsList) return;
+      const all = this.allProblems();
       this.problemsList.replaceChildren();
-      if (!this.problems.length) {
+      if (!all.length) {
         this.problemsList.appendChild(
           el("div", { class: "console-empty" }, [
             el("i", { "data-lucide": "check-circle-2" }),
             el("strong", { text: "No problems reported" }),
-            el("span", { text: "Runtime errors and compiler diagnostics appear here." }),
+            el("span", { text: "Editor errors and runtime diagnostics appear here." }),
           ])
         );
         NS.icons.refresh();
         return;
       }
-      this.problems.forEach((problem) => {
+      all.forEach((problem) => {
         const button = el("button", { class: "problem-row " + (problem.severity || "error"), type: "button" }, [
           el("i", { "data-lucide": problem.severity === "warn" ? "alert-triangle" : problem.severity === "info" ? "info" : "alert-circle" }),
           el("span", { class: "problem-msg" }, [

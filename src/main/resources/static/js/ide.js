@@ -649,6 +649,7 @@
 
       this.applyEditorPrefs();
       this.statusBar.setIndent(NS.prefs.get("tabSize"), true);
+      this.wireMarkerListener();
     }
 
     editorOptions() {
@@ -866,6 +867,7 @@
       if (!file) {
         this.statusBar.setLanguage("plaintext");
         this.statusBar.setRuntime(NS.runner.runtimeInfo("plaintext"));
+        if (this.consoleView) { this.consoleView.markerProblems = []; this.consoleView.renderProblems(); this.consoleView.updateProblemBadge(); }
         return;
       }
       this.statusBar.setLanguage(file.language);
@@ -875,6 +877,8 @@
       this.statusBar.setRuntime(NS.runner.runtimeInfo(file.language));
       const runtime = NS.runner.runtimeInfo(file.language);
       this.statusBar.setState("ready", runtime.label === "Remote runtime" ? "Remote runtime" : "Ready");
+      this.refreshDiagnostics(file.id);
+      this.syncProblemsFromMarkers();
     }
 
     activeFile() {
@@ -1403,6 +1407,177 @@
       } catch (err) {
         NS.dialog.error("Export failed: " + err.message);
       }
+    }
+
+    /* ------------------------------------------------------------
+       Diagnostics (real-time markers)
+       ------------------------------------------------------------ */
+    scheduleDiagnostics(fileId) {
+      const prev = this.diagTimers.get(fileId);
+      if (prev) clearTimeout(prev);
+      this.diagTimers.set(
+        fileId,
+        setTimeout(() => {
+          this.diagTimers.delete(fileId);
+          this.refreshDiagnostics(fileId);
+        }, 350)
+      );
+    }
+
+    refreshDiagnostics(fileId) {
+      const file = NS.tree.find(this.project, fileId);
+      const model = this.models.get(fileId);
+      if (!file || !model || !this.monaco) return;
+      const lang = (file.language || "plaintext").toLowerCase();
+      // Monaco provides built-in diagnostics for these; don't override them.
+      if (["javascript", "typescript", "json", "css", "html"].includes(lang)) return;
+
+      const seq = (this.diagSeq.get(fileId) || 0) + 1;
+      this.diagSeq.set(fileId, seq);
+      const code = model.getValue();
+      const markers = this.computeMarkers(code, lang, file.name);
+      // Ignore stale results.
+      if ((this.diagSeq.get(fileId) || 0) !== seq) return;
+      this.monaco.editor.setModelMarkers(model, "devnex-lint", markers);
+      if (this.activeFileId === fileId) this.syncProblemsFromMarkers();
+    }
+
+    computeMarkers(code, lang, fileName) {
+      const src = String(code || "");
+      const markers = [];
+      const push = (lineNumber, startColumn, endColumn, message, severity) => {
+        markers.push({
+          startLineNumber: Math.max(1, lineNumber),
+          startColumn: Math.max(1, startColumn),
+          endLineNumber: Math.max(1, lineNumber),
+          endColumn: Math.max(2, endColumn),
+          message: String(message || "Error"),
+          severity: severity || this.monaco.MarkerSeverity.Error,
+        });
+      };
+      const S = this.monaco.MarkerSeverity;
+
+      // Generic bracket/quote balance (real-time, lightweight).
+      const stack = [];
+      const pairs = { ")": "(", "]": "[", "}": "{" };
+      const open = new Set(["(", "[", "{"]);
+      let inS = false, inD = false, inT = false, inLine = false, inBlock = false, esc = false;
+      const lines = src.split(/\r?\n/);
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        inLine = false;
+        for (let j = 0; j < line.length; j++) {
+          const ch = line[j];
+          const next = line[j + 1];
+          if (inLine) break;
+          if (inBlock) {
+            if (ch === "*" && next === "/") { inBlock = false; j++; }
+            continue;
+          }
+          if (esc) { esc = false; continue; }
+          if (inS) { if (ch === "\\") esc = true; else if (ch === "'") inS = false; continue; }
+          if (inD) { if (ch === "\\") esc = true; else if (ch === '"') inD = false; continue; }
+          if (inT) { if (ch === "\\") esc = true; else if (ch === "`") inT = false; continue; }
+          if (ch === "/" && next === "/" && !["python", "ruby", "yaml", "sql"].includes(lang)) { inLine = true; continue; }
+          if (ch === "#" && ["python", "ruby", "yaml", "shell", "plaintext"].includes(lang)) { inLine = true; continue; }
+          if (ch === "/" && next === "*" && !["python", "ruby", "yaml", "sql"].includes(lang)) { inBlock = true; j++; continue; }
+          if (ch === "'") { inS = true; continue; }
+          if (ch === '"') { inD = true; continue; }
+          if (ch === "`" && ["javascript", "typescript", "go"].includes(lang)) { inT = true; continue; }
+          if (open.has(ch)) stack.push({ ch, line: i + 1, col: j + 1 });
+          else if (pairs[ch]) {
+            const top = stack[stack.length - 1];
+            if (!top || top.ch !== pairs[ch]) {
+              push(i + 1, j + 1, j + 2, "Unexpected '" + ch + "'.", S.Error);
+            } else {
+              stack.pop();
+            }
+          }
+        }
+        if (inS || inD) { // unterminated string (single-line)
+          push(i + 1, 1, Math.max(2, line.length + 1), "Unterminated string.", S.Error);
+          inS = false; inD = false; esc = false;
+        }
+      }
+      stack.forEach((it) => push(it.line, it.col, it.col + 1, "Unclosed '" + it.ch + "'.", S.Error));
+
+      // Language-specific lightweight checks.
+      if (lang === "python") {
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i];
+          if (/\t/.test(line) && /^ +/.test(line)) push(i + 1, 1, 2, "Mixed tabs and spaces in indentation.", S.Warning);
+          if (/^\s*(if|elif|else|for|while|def|class|try|except|finally|with)\b[^#]*[^:\s#]\s*(#.*)?$/.test(line) &&
+              !/^\s*(return|break|continue|pass|raise|import|from)\b/.test(line) &&
+              !/^\s*(if|elif|while)\b.*\b:\s*.+$/.test(line)) {
+            // heuristic: block header missing ':' at end
+            const trimmed = line.replace(/#.*$/, "").trimEnd();
+            if (trimmed && !trimmed.endsWith(":") && /^(if|elif|else|for|while|def|class|try|except|finally|with)\b/.test(trimmed)) {
+              push(i + 1, Math.max(1, line.length), line.length + 2, "Missing ':' at end of block statement.", S.Error);
+            }
+          }
+        }
+      }
+
+      if (lang === "java" || lang === "c" || lang === "cpp" || lang === "csharp" || lang === "go" || lang === "rust" || lang === "kotlin" || lang === "php") {
+        for (let i = 0; i < lines.length; i++) {
+          const t = lines[i].trim();
+          if (!t) continue;
+          if (/^(if|for|while|switch|catch|function|class|struct|enum|namespace|interface|import|package|#include|#define|#pragma|using)\b/.test(t)) continue;
+          if (/[{(,;:]$/.test(t)) continue;
+          if (/^(&&|\|\||\+|\-|\*|\/|\.|::|->|\?|:)/.test(t)) continue;
+          if (/[})]$/.test(t)) continue;
+          // likely missing semicolon for simple statement lines
+          if (/^(return|break|continue|throw|int|float|double|long|short|char|bool|boolean|string|String|var|let|const|auto|System\.out\.|console\.|printf|cout|puts|echo|print)\b/.test(t) && !t.endsWith(";")) {
+            // avoid false positives on lines that open/close blocks handled above
+            if (!/[{}]$/.test(t)) push(i + 1, Math.max(1, lines[i].length), lines[i].length + 2, "Possible missing ';'.", S.Warning);
+          }
+        }
+      }
+
+      // Keep marker count reasonable.
+      return markers.slice(0, 200);
+    }
+
+    syncProblemsFromMarkers() {
+      const file = this.activeFile();
+      const model = file ? this.models.get(file.id) : null;
+      if (!file || !model || !this.monaco) {
+        if (this.statusBar) this.statusBar.setProblems(0, 0);
+        return;
+      }
+      const markers = this.monaco.editor.getModelMarkers({ resource: model.uri }) || [];
+      const S = this.monaco.MarkerSeverity;
+      const problems = markers
+        .filter((m) => m.severity === S.Error || m.severity === S.Warning)
+        .map((m) => ({
+          id: (file.id || "") + ":" + m.startLineNumber + ":" + m.startColumn + ":" + (m.message || "").slice(0, 30),
+          severity: m.severity === S.Error ? "error" : "warn",
+          message: m.message,
+          line: m.startLineNumber,
+          column: m.startColumn,
+          fileId: file.id,
+          fileName: file.name,
+        }));
+      if (this.consoleView) {
+        // keep console runtime problems + marker problems separate; show marker problems in Problems view
+        this.consoleView.markerProblems = problems;
+        if (typeof this.consoleView.renderProblems === "function") this.consoleView.renderProblems();
+        if (typeof this.consoleView.updateProblemBadge === "function") this.consoleView.updateProblemBadge();
+      }
+      const errorCount = problems.filter((p) => p.severity === "error").length;
+      if (this.statusBar) this.statusBar.setProblems(problems.length, errorCount);
+    }
+
+    wireMarkerListener() {
+      if (this._markerListener || !this.monaco) return;
+      this._markerListener = this.monaco.editor.onDidChangeMarkers((uris) => {
+        const file = this.activeFile();
+        if (!file) return;
+        const model = this.models.get(file.id);
+        if (!model) return;
+        const match = (uris || []).some((u) => String(u) === String(model.uri));
+        if (match) this.syncProblemsFromMarkers();
+      });
     }
 
     /* ------------------------------------------------------------
